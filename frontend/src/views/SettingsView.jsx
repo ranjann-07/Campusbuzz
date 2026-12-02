@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 
 export default function SettingsView() {
-  const { currentUser, setCurrentUser, showToast, triggerConfetti } = useApp();
+  const { currentUser, setCurrentUser, dbStatus, showToast, triggerConfetti } = useApp();
 
   const [activeTab, setActiveTab] = useState('profile'); // profile, socials, notifications, security, appearance
   const [saving, setSaving] = useState(false);
@@ -104,7 +104,8 @@ export default function SettingsView() {
 
       setCurrentUser(updated);
       triggerConfetti();
-      showToast('Settings saved directly to MySQL! ✓', 'success');
+      const dbLabel = dbStatus?.mode === 'mysql' ? 'MySQL' : dbStatus?.mode === 'mongodb' ? 'MongoDB Atlas' : 'Database';
+      showToast(`Settings saved directly to ${dbLabel}! ✓`, 'success');
     } catch (err) {
       showToast(err.message || 'Error saving settings', 'error');
     } finally {
