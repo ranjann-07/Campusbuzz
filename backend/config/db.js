@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const mysql = require('mysql2/promise');
 const path = require('path');
 const fs = require('fs');
 const zlib = require('zlib');
@@ -6,7 +7,9 @@ const initialData = require('./seedData');
 const { Counter } = require('../models');
 const { seedDatabaseIfNeeded } = require('../scripts/seedMongo');
 
-let dbMode = 'disconnected'; // 'mongodb' | 'memory' | 'disconnected'
+let dbMode = 'disconnected'; // 'mysql' | 'mongodb' | 'memory' | 'disconnected'
+let mysqlPool = null;
+let mysqlVersion = null;
 let dbInitPromise = null;
 
 // Persistent local snapshot only used for non-production fallback when MONGODB_URI is unset
@@ -70,22 +73,67 @@ async function getNextId(seqName) {
   return max + 1;
 }
 
+async function ensureMysqlSchemaUpgrades() {
+  if (!mysqlPool) return;
+  const dbName = process.env.MYSQL_DATABASE || 'campusbuzz_db';
+  const [cols] = await mysqlPool.query(
+    "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'students' AND COLUMN_NAME = 'verification_status'",
+    [dbName]
+  );
+  if (cols.length === 0) {
+    await mysqlPool.query(
+      "ALTER TABLE students ADD COLUMN verification_status ENUM('verified','pending','rejected') NOT NULL DEFAULT 'verified' AFTER account_status"
+    );
+  }
+}
+
 async function initDB() {
   if (dbInitPromise) return dbInitPromise;
 
   dbInitPromise = (async () => {
     const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI;
+    const forceMysql = process.env.DB_DRIVER === 'mysql';
+    const hasMysqlConfig = Boolean(process.env.MYSQL_HOST || forceMysql);
     const isProd = process.env.NODE_ENV === 'production';
+
+    if (forceMysql || (!mongoUri && hasMysqlConfig)) {
+      try {
+        const mysqlHost = process.env.MYSQL_HOST === 'localhost' ? '127.0.0.1' : process.env.MYSQL_HOST || '127.0.0.1';
+        mysqlPool = mysql.createPool({
+          host: mysqlHost,
+          port: Number(process.env.MYSQL_PORT || 3306),
+          user: process.env.MYSQL_USER || 'root',
+          password: process.env.MYSQL_PASSWORD || '',
+          database: process.env.MYSQL_DATABASE || 'campusbuzz_db',
+          waitForConnections: true,
+          connectionLimit: 10,
+          dateStrings: true
+        });
+        const [rows] = await mysqlPool.query('SELECT VERSION() AS version');
+        mysqlVersion = rows?.[0]?.version || '8.0';
+        await ensureMysqlSchemaUpgrades();
+        dbMode = 'mysql';
+        console.log(`✅ Connected to MySQL (${mysqlVersion}) database: ${process.env.MYSQL_DATABASE || 'campusbuzz_db'}`);
+        return;
+      } catch (err) {
+        console.error('❌ MySQL connection error:', err.message);
+        mysqlPool = null;
+        if (isProd && !mongoUri) {
+          dbMode = 'disconnected';
+          return;
+        }
+      }
+    }
 
     if (!mongoUri) {
       if (isProd) {
         dbMode = 'disconnected';
-        console.error('❌ MONGODB_URI is required in production environment.');
+        console.error('❌ MONGODB_URI or MYSQL_HOST is required in production environment.');
         return;
       }
       loadLocalDb();
       dbMode = 'memory';
-      console.warn('⚠️ MONGODB_URI not configured. Running in local fallback snapshot mode (dev only).');
+      console.warn('⚠️ MONGODB_URI and MySQL unavailable. Running in local fallback snapshot mode (dev only).');
       return;
     }
 
@@ -136,6 +184,9 @@ async function initDB() {
 module.exports = {
   initDB,
   getDbMode: () => dbMode,
+  getMysqlPool: () => mysqlPool,
+  getMysqlVersion: () => mysqlVersion,
+  isMysqlConnected: () => dbMode === 'mysql' && Boolean(mysqlPool),
   isMongoConnected: () => dbMode === 'mongodb' && mongoose.connection.readyState === 1,
   getMemoryDb: () => memoryDb,
   saveLocalDb,

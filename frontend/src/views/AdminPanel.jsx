@@ -96,10 +96,14 @@ export default function AdminPanel() {
             <Database className="w-4 h-4 text-cyan-400" />
           </div>
           <div className="text-xl font-bold font-mono text-cyan-300 uppercase">
-            {dbStatus.mode === 'mongodb' ? 'MongoDB Atlas' : dbStatus.mode === 'mysql' ? 'MySQL 8.0' : 'Persistent Engine'}
+            {dbStatus.mode === 'mongodb' ? 'MongoDB Atlas' : dbStatus.mode === 'mysql' ? `MySQL ${dbStatus.version || '8.0'}` : 'Persistent Engine'}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
-            {dbStatus.mode === 'mongodb' ? 'Connected to Atlas Cloud Cluster' : 'Local schema-backed store'}
+            {dbStatus.mode === 'mongodb'
+              ? 'Connected to Atlas Cloud Cluster'
+              : dbStatus.mode === 'mysql'
+                ? `Connected to ${dbStatus.database || 'campusbuzz_db'} (${dbStatus.host || '127.0.0.1:3306'})`
+                : 'Local schema-backed store'}
           </p>
         </div>
 
@@ -207,15 +211,38 @@ export default function AdminPanel() {
       {/* Database Schema & Integration Details */}
       <div className="glass-panel p-6 rounded-2xl">
         <h3 className="text-base font-bold text-white font-display mb-2">
-          MongoDB Atlas Architecture
+          {dbStatus.mode === 'mysql' ? 'MySQL Relational Database Architecture' : 'MongoDB Atlas Architecture'}
         </h3>
         <p className="text-xs text-slate-400 mb-4">
-          Integrated with Mongoose schemas supporting collections: <code className="text-purple-300">students</code>, <code className="text-purple-300">posts</code>, <code className="text-purple-300">campaigns</code>, <code className="text-purple-300">collaborations</code>, <code className="text-purple-300">messages</code>, <code className="text-purple-300">events</code>, <code className="text-purple-300">clubs</code>.
+          {dbStatus.mode === 'mysql' ? (
+            <>
+              Live <code className="text-cyan-300">mysql2</code> connection pool connected to relational InnoDB tables:{' '}
+              <code className="text-purple-300">students</code>, <code className="text-purple-300">posts</code>,{' '}
+              <code className="text-purple-300">campaigns</code>, <code className="text-purple-300">collaborations</code>,{' '}
+              <code className="text-purple-300">messages</code>, <code className="text-purple-300">events</code>,{' '}
+              <code className="text-purple-300">clubs</code> (21 tables, 22 foreign keys, 4 SQL views).
+            </>
+          ) : (
+            <>
+              Integrated with Mongoose schemas supporting collections:{' '}
+              <code className="text-purple-300">students</code>, <code className="text-purple-300">posts</code>,{' '}
+              <code className="text-purple-300">campaigns</code>, <code className="text-purple-300">collaborations</code>,{' '}
+              <code className="text-purple-300">messages</code>, <code className="text-purple-300">events</code>,{' '}
+              <code className="text-purple-300">clubs</code>.
+            </>
+          )}
         </p>
 
         <div className="bg-[#090b10] border border-white/10 rounded-xl p-4 font-mono text-xs text-slate-300 overflow-x-auto space-y-1">
-          <p className="text-slate-500">-- Active Cloud Database Configuration (Credentials Masked)</p>
-          <p><span className="text-purple-400">DB_PROVIDER</span>: {dbStatus.mode === 'mongodb' ? 'MongoDB Atlas' : 'Local Snapshot Mode'}</p>
+          <p className="text-slate-500">-- Active Database Configuration (Credentials Masked)</p>
+          <p>
+            <span className="text-purple-400">DB_PROVIDER</span>:{' '}
+            {dbStatus.mode === 'mongodb'
+              ? 'MongoDB Atlas'
+              : dbStatus.mode === 'mysql'
+                ? `MySQL ${dbStatus.version || '9.x'} (InnoDB)`
+                : 'Local Snapshot Mode'}
+          </p>
           <p><span className="text-purple-400">DB_NAME</span>: {dbStatus.database || 'campusbuzz_db'}</p>
           <p><span className="text-purple-400">STATUS</span>: {dbStatus.active ? 'Connected & Operational' : 'Offline Fallback'}</p>
         </div>

@@ -836,7 +836,7 @@ export default function DashboardOverview() {
               Trending Content
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Live viral posts across campus creators from our 5,200+ post dataset
+              Live viral posts across campus creators from our {Number(dbStats?.totalPosts || 9755).toLocaleString()}+ post dataset
             </p>
           </div>
 
@@ -846,7 +846,7 @@ export default function DashboardOverview() {
             onClick={() => setDashboardTab('feed')}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-purple-300 hover:text-white transition cursor-pointer"
           >
-            <span>View All (5,200+ Posts)</span>
+            <span>View All ({Number(dbStats?.totalPosts || 9755).toLocaleString()}+ Posts)</span>
             <ArrowUpRight className="w-4 h-4" />
           </motion.button>
         </div>

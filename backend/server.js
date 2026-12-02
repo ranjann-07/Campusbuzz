@@ -16,6 +16,7 @@ const {
   saveLocalDb,
   getNextId
 } = require('./config/db');
+const { createMysqlRouter } = require('./db/mysqlHandlers');
 const {
   Student,
   Post,
@@ -90,10 +91,16 @@ app.use(express.json({ limit: '10mb' }));
 const dbReadyPromise = initDB();
 app.use('/api', async (req, res, next) => {
   await dbReadyPromise;
-  if (IS_PROD && getDbMode() !== 'mongodb' && req.path !== '/health' && req.path !== '/db-status') {
+  if (
+    IS_PROD &&
+    getDbMode() !== 'mongodb' &&
+    getDbMode() !== 'mysql' &&
+    req.path !== '/health' &&
+    req.path !== '/db-status'
+  ) {
     return res.status(503).json({
       success: false,
-      message: 'Database connection unavailable. Verify MONGODB_URI and Atlas network access.'
+      message: 'Database connection unavailable. Verify MONGODB_URI or MYSQL_HOST access.'
     });
   }
   next();
@@ -147,6 +154,19 @@ function mapStudentToCreatorDto(s, extra = {}) {
     ...extra
   };
 }
+
+// Mount relational MySQL routes whenever running in live MySQL mode
+const mysqlRouter = createMysqlRouter({
+  JWT_SECRET,
+  mapStudentToCreatorDto,
+  initialData
+});
+app.use('/api', (req, res, next) => {
+  if (getDbMode() === 'mysql') {
+    return mysqlRouter(req, res, next);
+  }
+  return next();
+});
 
 // -------------------------------------------------------------
 // Root & Health / DB Status

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useApp } from '../context/AppContext';
+import { apiUrl } from '../config/api';
 import { 
   User, 
   Lock, 
@@ -67,7 +68,27 @@ export default function SettingsView() {
     setSaving(true);
 
     try {
-      // Simulate backend patch or execute real API update
+      const targetId = currentUser?.id || 1;
+      const res = await fetch(apiUrl(`/api/students/${targetId}`), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: name,
+          college_name: college,
+          department_name: department,
+          course,
+          bio,
+          profile_photo: avatarUrl,
+          instagram,
+          youtube,
+          linkedin
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Failed to update database profile');
+      }
+
       const updated = {
         ...currentUser,
         name,
@@ -83,11 +104,11 @@ export default function SettingsView() {
 
       setCurrentUser(updated);
       triggerConfetti();
-      showToast('Settings saved successfully! ✓', 'success');
+      showToast('Settings saved directly to MySQL! ✓', 'success');
     } catch (err) {
-      showToast('Error saving settings', 'error');
+      showToast(err.message || 'Error saving settings', 'error');
     } finally {
-      setTimeout(() => setSaving(false), 400);
+      setTimeout(() => setSaving(false), 300);
     }
   };
 
