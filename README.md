@@ -14,77 +14,113 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-Express_4-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0%20%2F%209.x%20InnoDB-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![MySQL Workbench](https://img.shields.io/badge/MySQL_Workbench-8.0_EER-00758F?style=for-the-badge&logo=mysql&logoColor=white)](CampusBuzz_ER_Diagram.mwb)
 [![MongoDB Atlas](https://img.shields.io/badge/MongoDB-Atlas_%2B_Mongoose_9-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
 [![Vercel](https://img.shields.io/badge/Live_Frontend-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://campusbuzz-rosy.vercel.app)
 [![Render](https://img.shields.io/badge/Live_API-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://campusbuzz-api.onrender.com/api/health)
 
-[Live App](#-live-deployment) • [Overview](#-overview) • [Architecture](#-system-architecture) • [MySQL & ER Diagram](#-mysql-schema-er-diagram--sql-views) • [Local Setup](#-local-development-setup) • [Cloud Deployment](#-production-deployment-vercel--render) • [API Docs](#-api-endpoints-reference)
+[Live App](#-live-deployment) • [1-Click Workbench](#-1-click-mysql-workbench-launch-macos) • [Tools & How It Was Built](#-how-campusbuzz-was-built--tools-used) • [MySQL & ER Diagram](#-mysql-schema-er-diagram--sql-views) • [All Changes Log](#-summary-of-all-changes-implemented) • [Local Setup](#-local-development-setup) • [API Docs](#-api-endpoints-reference)
 
 </div>
 
 ---
 
-## 🌐 Live Deployment
+## 🌐 Live Deployment & Documentation
 
-| Service | Provider | Live URL |
+| Service / Resource | Provider / Format | Link |
 | :--- | :--- | :--- |
 | **Live Web App** | Vercel | https://campusbuzz-rosy.vercel.app |
 | **Backend REST API** | Render (`campusbuzz-api`) | https://campusbuzz-api.onrender.com |
 | **API Health Check** | Render | https://campusbuzz-api.onrender.com/api/health |
 | **Database Telemetry** | Render (`campusbuzz_db`) | https://campusbuzz-api.onrender.com/api/db-status |
-| **Source Repository** | GitHub | https://github.com/ranjann-07/Campusbuzz |
+| **Detailed PDF Report (With Images & Links)** | Interactive PDF (`4.0 MB`) | [CampusBuzz_Project_Documentation.pdf](CampusBuzz_Project_Documentation.pdf) |
+| **Native Workbench EER Model** | `.mwb` (21 Tables · 22 FKs · 4 Views) | [CampusBuzz_ER_Diagram.mwb](CampusBuzz_ER_Diagram.mwb) |
+| **Source Repository** | GitHub (`main`) | https://github.com/ranjann-07/Campusbuzz |
 
 > **Notes:**
-> - **Cloud Hosting**: The public Render API runs on Render's free tier (first cold request takes ~15–50s to wake) and connects to **MongoDB Atlas** because Render cloud servers cannot reach a developer machine's `localhost:3306`.
-> - **Local Relational MySQL Mode**: Running locally connects Express (`mysql2/promise`) directly to your local **MySQL** server (`campusbuzz_db`), or to any cloud MySQL instance (e.g., TiDB Cloud / Railway) if `MYSQL_HOST` and `DB_DRIVER=mysql` are provided.
+> - **Cloud Hosting**: Render runs on the free tier (~15–50s cold start after idle) and connects to **MongoDB Atlas** because cloud servers cannot reach a developer's `localhost:3306`.
+> - **Local Relational MySQL Mode**: Running locally connects Express (`mysql2/promise`) directly to local **MySQL** (`campusbuzz_db` v`9.7.1`) for full DBMS & MySQL Workbench integration.
+
+---
+
+## ⚡ 1-Click MySQL Workbench Launch (macOS)
+
+Click any local link below (inside local Markdown viewers, Antigravity, or the clickable buttons inside [`CampusBuzz_Project_Documentation.pdf`](CampusBuzz_Project_Documentation.pdf)) or double-click [`Open_MySQL_Workbench.command`](Open_MySQL_Workbench.command) in Finder to open MySQL Workbench straight into the CampusBuzz ER Diagram and SQL Queries on your MacBook:
+
+- **Open ER Diagram directly in MySQL Workbench**: [`CampusBuzz_ER_Diagram.mwb`](file:///Users/ranjankumar/Downloads/campussbuzz%202/CampusBuzz_ER_Diagram.mwb)
+- **Start MySQL Server + Open ER Diagram & Showcase Queries**: [`Open_MySQL_Workbench.command`](file:///Users/ranjankumar/Downloads/campussbuzz%202/Open_MySQL_Workbench.command)
+- **Open SQL Showcase Script**: [`campusbuzz_mysql_showcase.sql`](file:///Users/ranjankumar/Downloads/campussbuzz%202/backend/campusbuzz_mysql_showcase.sql)
+
+*(GitHub web strips `file://` links for browser security — when browsing on GitHub.com, use the repository links [`Open_MySQL_Workbench.command`](Open_MySQL_Workbench.command), [`CampusBuzz_ER_Diagram.mwb`](CampusBuzz_ER_Diagram.mwb), and [`CampusBuzz_Project_Documentation.pdf`](CampusBuzz_Project_Documentation.pdf).)*
 
 ---
 
 ## 🌟 Overview
 
-**CampusBuzz** is a full-stack creator management and university social platform built for student influencers, campus societies, and sponsoring brands across India.
+**CampusBuzz** is a full-stack creator management and university social platform built for student influencers, campus societies, event organizers, and sponsoring brands across India.
 
-Designed with a sleek dual-theme glassmorphic interface (**Light ☀️ & Dark 🌙**), an interactive **BuzzBot 3D Mascot**, and a rich dataset (**10,200 students**, **9,755 social posts**, **25 campus events**, **20 brand campaigns**, **6 campus clubs**, **12 colleges**, and **24 departments**), CampusBuzz supports **both relational MySQL (InnoDB + Foreign Keys + Views)** and **MongoDB Atlas**.
+Designed with a dual-theme glassmorphic interface (**Light ☀️ & Dark 🌙**), an interactive **BuzzBot 3D Mascot**, and a rich relational dataset (**10,200 students**, **9,755 social posts**, **25 campus events**, **20 brand campaigns**, **6 campus clubs**, **12 colleges**, and **24 departments**), CampusBuzz runs seamlessly on **both relational MySQL (InnoDB + Foreign Keys + Views)** and **MongoDB Atlas**.
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ System Architecture & How CampusBuzz Was Built
+
+CampusBuzz uses a three-tier client–server design with an automatic **Dual-Engine Database Router** (`backend/config/db.js`):
+1. **Frontend SPA (`frontend/`)** built with **React 18 + Vite 6 + Tailwind CSS**, using centralized API routing (`src/config/api.js`) to target either local Vite proxy (`/api` -> `localhost:5001`) or cloud Render (`VITE_API_URL`).
+2. **Backend API (`backend/server.js`)** powered by **Node.js + Express 4**, handling authentication (`bcryptjs` + 7-day JWT), CORS, search, analytics, and database delegation (`mysqlHandlers.js` vs `models/index.js`).
+3. **Database Layer**:
+   - **Local / Relational Mode**: Connects via `mysql2/promise` pool to **MySQL 9.7.1** (`campusbuzz_db`), executing parameterized SQL (`?`), multi-table `JOIN`s, saved SQL Views, and live `activity_log` telemetry.
+   - **Cloud Production Mode**: Connects via **Mongoose 9** to **MongoDB Atlas**, preserving full functionality across Render + Vercel deployments.
 
 ```mermaid
 flowchart LR
     User["🌐 Student / Admin Browser"] -->|"HTTPS / Local Vite Proxy"| Frontend["⚛️ React 18 + Vite 6\nTailwind CSS + Framer Motion"]
     Frontend -->|"REST API + JWT Auth"| API["⚙️ Express 4 API Server\nbackend/server.js"]
-    API -->|"DB_DRIVER=mysql or MYSQL_HOST\n(mysql2/promise Pool)"| MySQL[("🐬 MySQL 8.0 / 9.x\ncampusbuzz_db\n21 Tables · 22 FKs · 4 Views")]
+    API -->|"MYSQL_HOST / DB_DRIVER=mysql\n(mysql2/promise Pool)"| MySQL[("🐬 MySQL 8.0 / 9.x\ncampusbuzz_db\n21 Tables · 22 FKs · 4 Views")]
     API -->|"MONGODB_URI\n(Mongoose 9 Pool)"| Atlas[("🍃 MongoDB Atlas\ncampusbuzz_db")]
 ```
 
-| Layer | Technology Stack | Responsibility |
+---
+
+## 🧰 Tools, Libraries & Software Stack Used
+
+| Layer | Tools, Packages & Software Used | Purpose |
 | :--- | :--- | :--- |
-| **Frontend SPA** | React 18, Vite 6, Tailwind CSS, Framer Motion, Three.js | Responsive UI, interactive visualizations, robot mascot auth, live MySQL/Mongo telemetry, Settings persistence |
-| **REST API** | Node.js, Express 4, `mysql2/promise`, `mongoose`, JWT, `bcryptjs`, `cors` | Dual-mode DB router, auth, search, paginated feeds, CRUD & relational JOINs, audit logging |
-| **Relational DB (Local / Cloud MySQL)** | MySQL 8.0 / 9.x InnoDB + MySQL Workbench | 21 normalized tables, 22 foreign keys, 4 SQL views, parameterized queries, showcase EER model |
-| **Cloud NoSQL DB (Render)** | MongoDB Atlas + Mongoose 9 ODM | Cloud persistence, atomic counters, indexed queries, auto-seeding |
+| **Frontend UI & Styling** | `React ^18.3.1`, `Vite ^6.0.1`, `Tailwind CSS ^3.4.16`, `PostCSS`, `Autoprefixer` | Responsive multi-view SPA, Dark/Light glassmorphic design, `/api` dev proxy, production bundler |
+| **Interactive Animations & Icons** | `Framer Motion ^11.11.17`, `Three.js ^0.170.0`, `Lucide React ^0.460.0`, `Canvas Confetti` | **BuzzBot** cursor/typing mascot, smooth transitions, celebratory micro-interactions |
+| **Backend API & Auth** | `Node.js`, `Express ^4.22.1`, `cors ^2.8.5`, `dotenv ^17.3.1`, `bcryptjs ^3.0.3`, `jsonwebtoken ^9.0.3` | 30+ REST endpoints, CORS origin validation, bcrypt password verification, JWT Bearer auth |
+| **MySQL & DBMS Modeling** | **MySQL 9.7.1** (Homebrew InnoDB), `mysql2 ^3.16.2`, **MySQL Workbench 8.0.47 CE**, Python GRT | 21-table schema (`campusbuzz_db`), 22 foreign keys, 4 SQL views, native `.mwb` EER Diagram & Workbench workspace tabs |
+| **Cloud NoSQL Database** | **MongoDB Atlas** (`8.0.39`), `Mongoose ^9.13.0` | Cloud production persistence (`CampusBuzzCluster`) with chunked seeding |
+| **Deployment & Tooling** | **Git & GitHub**, **Vercel**, **Render**, Mermaid Diagrams, Chrome Headless PDF, Pillow | Automated CI/CD deploys from `main`, diagram rendering, interactive documentation PDF generation |
 
 ---
 
 ## 🐬 MySQL Schema, ER Diagram & SQL Views
 
-All relational artifacts are included directly in the repository for inspection in **MySQL Workbench**:
+### Visual MySQL Workbench EER Diagram (`21 Tables · 4 Views · 22 Foreign Keys`)
+
+<div align="center">
+  <img src="docs/CampusBuzz_ER_Diagram.png" alt="CampusBuzz MySQL Workbench EER Diagram" width="100%" />
+</div>
+
+### MySQL Database Artifacts
 
 | Artifact | Path | Contents |
 | :--- | :--- | :--- |
-| **Native Workbench EER Model** | [`CampusBuzz_ER_Diagram.mwb`](CampusBuzz_ER_Diagram.mwb) | Reverse-engineered physical EER Diagram with **21 tables**, **4 SQL views**, and **all 22 Foreign Key (`1:N`) connections** |
+| **Native Workbench EER Model** | [`CampusBuzz_ER_Diagram.mwb`](CampusBuzz_ER_Diagram.mwb) | Reverse-engineered physical EER Diagram with **21 InnoDB tables**, **4 SQL views**, and **all 22 Foreign Key (`1:N`) connections** |
+| **High-Res ER Diagram Preview** | [`docs/CampusBuzz_ER_Diagram.png`](docs/CampusBuzz_ER_Diagram.png) | Exported A0 vector render of the complete MySQL Workbench diagram |
 | **MySQL Showcase & Views Script** | [`backend/campusbuzz_mysql_showcase.sql`](backend/campusbuzz_mysql_showcase.sql) | Schema audit, `ALTER TABLE` migration, 4 saved `VIEW`s, multi-table `JOIN`s, `GROUP BY` analytics & subqueries |
-| **Relational Schemas** | [`backend/schema.sql`](backend/schema.sql), [`backend/schema_v2.sql`](backend/schema_v2.sql) | Base DDL definitions for all core tables, indexes & constraints |
-| **Project Documentation PDF** | [`CampusBuzz_Project_Documentation.pdf`](CampusBuzz_Project_Documentation.pdf) | Detailed project overview, schema walkthrough & screenshots |
+| **1-Click macOS Launcher** | [`Open_MySQL_Workbench.command`](Open_MySQL_Workbench.command) | Ensures MySQL daemon is running and opens both the `.mwb` ER diagram & `.sql` showcase script in Workbench |
+| **Relational Schemas** | [`backend/schema.sql`](backend/schema.sql), [`backend/schema_v2.sql`](backend/schema_v2.sql) | Base DDL table definitions, indexes & constraints |
+| **Full Engineering PDF Report** | [`CampusBuzz_Project_Documentation.pdf`](CampusBuzz_Project_Documentation.pdf) | Complete architecture breakdown, screenshots, MySQL diagrams, verification results & clickable Workbench buttons |
 
 ### Saved MySQL Views (`campusbuzz_db`)
-1. `v_creator_leaderboard` — `students` left-joined with `posts` aggregation (`total_posts`, `total_likes_received`, `match_score`)
+1. `v_creator_leaderboard` — Left-joins `students` with aggregated `posts` (`total_posts`, `total_likes_received`, `match_score`)
 2. `v_campaign_applications_detail` — 3-table `INNER JOIN` across `campaign_applications`, `campaigns`, and `students`
-3. `v_event_registration_summary` — `events` joined with `event_registrations` & seat `fill_percentage`
+3. `v_event_registration_summary` — Left-joins `events` with `event_registrations` & seat `fill_percentage`
 4. `v_collaboration_pipeline` — 4-table `JOIN` across `collaborations`, `campaigns`, `creators`, and `messages`
 
-### Core Relational Entity-Relationship Diagram
+### Interactive Mermaid Entity-Relationship Diagram
 
 ```mermaid
 erDiagram
@@ -113,17 +149,33 @@ erDiagram
 
 ---
 
+## 📝 Summary of All Changes Implemented
+
+| Component / File | Change Summary |
+| :--- | :--- |
+| **`backend/config/db.js`** | Added dual-mode DB initialization (`mysql2/promise` pool with `dateStrings: true` & auto `verification_status` column check when `MYSQL_HOST` / `DB_DRIVER=mysql` is active, plus seamless MongoDB Atlas support in Render). |
+| **`backend/db/mysqlHandlers.js`** | Built complete parameterized MySQL REST router for all 30+ routes (student/user `bcryptjs` login, `JOIN`-enriched collaborations, live `activity_log` telemetry, dynamic `AVG(engagement_rate)` match scoring, analytics, and admin approvals). |
+| **`backend/server.js`** | Mounted `createMysqlRouter` for `getDbMode() === 'mysql'` and updated production DB middleware guard. |
+| **`backend/campusbuzz_mysql_showcase.sql`** | Authored & verified 4 SQL `VIEW`s, schema/FK integrity audit queries, `JOIN`s, `GROUP BY/HAVING`, and subqueries directly against `campusbuzz_db`. |
+| **`CampusBuzz_ER_Diagram.mwb` & Workbench Tabs** | Generated native Workbench EER Model (21 tables, 4 views, 22 FKs) and injected `CampusBuzz Live Views` + `CampusBuzz Full Showcase` tabs + `My Snippets` into local Workbench workspaces (`root`, `my connection`, `raa`). |
+| **`Open_MySQL_Workbench.command` & `docs/CampusBuzz_ER_Diagram.png`** | Created 1-click macOS Workbench launcher and exported high-resolution ER diagram image directly from Workbench. |
+| **`frontend/src/views/SettingsView.jsx`** | Connected profile updates to live `PUT /api/students/:id` endpoint with active database toast feedback (`MySQL` / `MongoDB Atlas`). |
+| **`frontend/src/views/DashboardOverview.jsx` & `AdminPanel.jsx`** | Replaced static `5,200+` post counter with live `9,755+ Posts` telemetry and added live `MySQL 9.7.1` / `campusbuzz_db` diagnostics. |
+| **`CampusBuzz_Project_Documentation.pdf` & `README.md`** | Updated full PDF documentation with ER diagram, screenshots, clickable macOS links, complete tools breakdown, and synced everything to GitHub, Vercel & Render. |
+
+---
+
 ## ✨ Key Features
 
 - 🤖 **Interactive BuzzBot Mascot (`InteractiveRobotMascot`)**: Cursor & typing eye-tracking, password hiding/reaction animations, and floating thought bubbles on login/signup.
 - 👥 **10,200+ Student Creator Directory**: Search by Student ID (`CB-2026-XXXXX`), name, username, or department; filter across universities (**Shoolini University (781 verified creators)**, Delhi University, IIT Bombay, NIFT Delhi, BITS Pilani, Ashoka University, etc.).
-- 👁️ **Slide-Out `DetailDrawer` & Persistent Profile Settings**: Inspect creator analytics/posts live or save profile updates directly via `PUT /api/students/:id` into MySQL / MongoDB.
-- 🧠 **AI Influencer Match Score Engine**: Dynamic `0–100` match scoring computed from real database engagement and follower reach averages.
-- 📅 **Campus Events & Interactive Calendar**: Schedule new events, filter upcoming/completed fests, and manage live RSVP seat registrations.
-- 📢 **Live Collegiate Social Feed (`9,755+ Posts`)**: Explore & Trending feeds, post creation/deletion, real-time likes, comment threads, and saved bookmarks.
-- 💼 **Brand Campaigns & Collaboration Chat**: Browse & launch brand sponsorships, submit applications, manage collaboration status, and message in real time.
-- 🏛️ **Campus Clubs, Analytics & Admin Governance**: Join/leave clubs, track live `activity_log` events, monitor `MySQL` or `MongoDB Atlas` telemetry, and verify creator badges.
-- 🌗 **High-Contrast Light & Dark Modes**: Full Light & Dark mode styling, collapsible sidebar navigation, and responsive design.
+- 👁️ **Slide-Out `DetailDrawer` & Persistent Settings**: Inspect creator analytics/posts live and persist profile changes via `PUT /api/students/:id`.
+- 🧠 **AI Influencer Match Score Engine**: Dynamic `0–100` match scoring computed from live engagement and follower reach averages.
+- 📅 **Campus Events & Interactive Calendar**: Schedule events, filter upcoming/completed fests, and manage live RSVP seat registrations.
+- 📢 **Live Collegiate Social Feed (`9,755+ Posts`)**: Explore & Trending feeds, post creation/deletion, likes, comments, and bookmarks.
+- 💼 **Brand Campaigns & Collaboration Chat**: Launch/apply for campaigns, track collaboration pipeline statuses, and chat in real time.
+- 🏛️ **Campus Clubs, Analytics & Admin Governance**: Join/leave societies, monitor `MySQL` or `MongoDB Atlas` health telemetry, and approve creator verification badges.
+- 🌗 **High-Contrast Light & Dark Modes**: Full Light & Dark styling, collapsible sidebar drawer, and responsive layout.
 
 ---
 
@@ -134,10 +186,14 @@ CampusBuzz/
 ├── .gitignore                        # Ignores node_modules, .env files, dist/, logs
 ├── package.json                      # Workspace helper scripts
 ├── render.yaml                       # Render Blueprint for backend Web Service
+├── Open_MySQL_Workbench.command      # 1-Click macOS launcher for Workbench + MySQL
 ├── CampusBuzz_ER_Diagram.mwb         # Native MySQL Workbench EER Model & ER Diagram
-├── CampusBuzz_Project_Documentation.pdf # Full project PDF documentation
+├── CampusBuzz_Project_Documentation.pdf # Complete PDF documentation with clickable links
 ├── README.md                         # Project documentation & setup guide
 ├── IMPORT_INSTRUCTIONS.md            # SQL/CSV dataset import notes
+│
+├── docs/
+│   └── CampusBuzz_ER_Diagram.png     # Exported high-res Workbench ER Diagram image
 │
 ├── backend/                          # Node.js + Express Dual-DB API
 │   ├── .env.example                  # MySQL & MongoDB Atlas configuration template
@@ -199,13 +255,12 @@ cp backend/.env.example backend/.env
 ```
 
 #### Option A: Run Locally on MySQL (`campusbuzz_db`) — Recommended for DBMS / Workbench Inspection
-Import schemas/showcase SQL into local MySQL:
 ```bash
 mysql -u root -e "CREATE DATABASE IF NOT EXISTS campusbuzz_db;"
 mysql -u root campusbuzz_db < backend/schema_v2.sql
 mysql -u root campusbuzz_db < backend/campusbuzz_mysql_showcase.sql
 ```
-Then set these values in `backend/.env` (leave `MONGODB_URI` commented/unset):
+Set these values in `backend/.env` (leave `MONGODB_URI` commented/unset):
 ```env
 PORT=5001
 JWT_SECRET=your_random_local_secret
@@ -215,7 +270,7 @@ MYSQL_USER=root
 MYSQL_PASSWORD=
 MYSQL_DATABASE=campusbuzz_db
 ```
-You can also open [`CampusBuzz_ER_Diagram.mwb`](CampusBuzz_ER_Diagram.mwb) and [`backend/campusbuzz_mysql_showcase.sql`](backend/campusbuzz_mysql_showcase.sql) directly in **MySQL Workbench** to inspect the ER Diagram, Foreign Keys, and SQL Views alongside live edits from the UI.
+Double-click [`Open_MySQL_Workbench.command`](Open_MySQL_Workbench.command) (or open [`CampusBuzz_ER_Diagram.mwb`](CampusBuzz_ER_Diagram.mwb)) to view the ER Diagram, 22 foreign keys, and saved views inside MySQL Workbench.
 
 #### Option B: Run on MongoDB Atlas
 Set `MONGODB_URI` in `backend/.env` (and run `npm run seed:mongo` inside `backend/` on first run):
@@ -244,20 +299,16 @@ Open **`http://localhost:3000/`** (or the Vite URL printed in terminal) in your 
 ## 🚀 Production Deployment (Vercel + Render)
 
 ### 1. Backend Deployment on Render
-1. Push this repository to GitHub (`origin/main`).
+1. Push to GitHub (`origin/main`).
 2. **Render Dashboard** auto-deploys via [`render.yaml`](render.yaml) (`rootDir: backend`, `buildCommand: npm install`, `startCommand: npm start`, `healthCheckPath: /api/health`).
 3. Database options in Render Environment Variables:
-   - **MongoDB Atlas (Active Production Default)**: Keep `MONGODB_URI` and `MONGODB_DB_NAME=campusbuzz_db`.
-   - **Cloud MySQL (Optional — e.g. TiDB Cloud / Railway MySQL)**: Set `DB_DRIVER=mysql`, `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE=campusbuzz_db`.
-4. Ensure CORS variables match your Vercel domain:
-   - `FRONTEND_URL=https://campusbuzz-rosy.vercel.app`
-   - `CORS_ORIGIN=https://campusbuzz-rosy.vercel.app`
-   - `ALLOW_VERCEL_PREVIEWS=true`
+   - **MongoDB Atlas (Active Cloud Default)**: Set `MONGODB_URI` and `MONGODB_DB_NAME=campusbuzz_db`.
+   - **Cloud MySQL (Optional — TiDB Cloud / Railway MySQL)**: Set `DB_DRIVER=mysql`, `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE=campusbuzz_db`.
+4. CORS configuration: `FRONTEND_URL=https://campusbuzz-rosy.vercel.app`, `CORS_ORIGIN=https://campusbuzz-rosy.vercel.app`, `ALLOW_VERCEL_PREVIEWS=true`.
 
 ### 2. Frontend Deployment on Vercel
-1. Connected to GitHub repo (`ranjann-07/Campusbuzz`) with **Root Directory** = `frontend` (`npm run build` -> `dist`, using [`frontend/vercel.json`](frontend/vercel.json)).
-2. Environment Variable on Vercel:
-   - `VITE_API_URL=https://campusbuzz-api.onrender.com`
+1. Connected to `ranjann-07/Campusbuzz` (`main`), **Root Directory**: `frontend` (`npm run build` -> `dist`, using [`frontend/vercel.json`](frontend/vercel.json)).
+2. Environment Variable: `VITE_API_URL=https://campusbuzz-api.onrender.com`.
 
 ---
 
